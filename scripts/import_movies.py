@@ -2,6 +2,7 @@ from pathlib import Path
 
 from app.core.database import Base, SessionLocal, engine
 from app.services.importer import import_movies
+from app.services.tag_importer import import_tags
 
 DATASET_DIR = Path("data/ml-latest-small")
 
@@ -12,9 +13,11 @@ def main() -> None:
 
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
-        created = import_movies(db, DATASET_DIR)
+        movies = import_movies(db, DATASET_DIR)
+        tags = import_tags(db, DATASET_DIR)
 
-    print(f"Filmes importados: {created}")
+    print(f"Filmes importados: {movies}")
+    print(f"Tags importadas: {tags}")
 
 
 if __name__ == "__main__":
