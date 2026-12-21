@@ -1,4 +1,8 @@
-from collections.abc import Generator
+import os
+from collections.abc import Callable, Generator
+
+# Chave exclusiva dos testes, definida antes de importar a aplicação.
+os.environ.setdefault("SECRET_KEY", "chave-somente-para-testes-0123456789")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -29,3 +33,21 @@ def client(db: Session) -> Generator[TestClient, None, None]:
     app.dependency_overrides[get_db] = lambda: db
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def login(client: TestClient) -> Callable[[str], dict[str, str]]:
+    """Cadastra um usuário e devolve o cabeçalho de autenticação."""
+
+    def _login(email: str = "ana@example.com") -> dict[str, str]:
+        password = "senha-segura-123"
+        client.post(
+            "/auth/register",
+            json={"name": "Ana", "email": email, "password": password},
+        )
+        response = client.post(
+            "/auth/login", data={"username": email, "password": password}
+        )
+        return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    return _login
