@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.routes import health, movies
+from app.api.routes import auth, health, movies, users
 from app.core.config import get_settings
 from app.core.database import Base, engine
 
@@ -26,3 +26,5 @@ app = FastAPI(
 
 app.include_router(health.router)
 app.include_router(movies.router)
+app.include_router(auth.router)
+app.include_router(users.router)
