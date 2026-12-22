@@ -8,15 +8,17 @@ com base no conteúdo dos filmes e nas preferências dele.
 
 ## Funcionalidades
 - [x] Catálogo com busca, filtros e paginação
-- [x] Cadastro, login e perfil
+- [x] Cadastro, login (JWT) e perfil
 - [x] Gêneros favoritos, avaliações e histórico
 - [x] Recomendações por conteúdo e personalizadas, com explicação
+- [x] Modelo em cache e avaliação offline das recomendações
+- [x] Testes automáticos no GitHub Actions
 - [ ] Sistema híbrido e IA generativa
 - [ ] Interface web
 
 ## Tecnologias
 Python, FastAPI, SQLite, SQLAlchemy, Pydantic, Pandas, Scikit-learn,
-PyJWT, pwdlib e Pytest.
+PyJWT, pwdlib, Pytest e GitHub Actions.
 
 ## Arquitetura
 Monólito modular em camadas.
@@ -26,9 +28,10 @@ Monólito modular em camadas.
 - `app/models` e `app/schemas`: tabelas e formatos de dados
 - `app/repositories`: consultas
 - `app/services`: regras de negócio e importação
-- `app/recommendation`: motor de recomendação
+- `app/recommendation`: motor de recomendação e avaliação
 - `scripts`: tarefas de linha de comando
 - `tests`: testes automatizados
+- `docs`: exemplos de uso
 
 ## Como executar (Windows)
 Requer Python 3.11 ou superior.
@@ -61,7 +64,7 @@ python -m uvicorn app.main:app --reload
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Validade do token |
 
 ## Endpoints
-Rotas com 🔒 exigem token.
+Rotas com 🔒 exigem token. A raiz `/` redireciona para `/docs`.
 
 | Método | Rota | Descrição |
 |---|---|---|
@@ -78,17 +81,36 @@ Rotas com 🔒 exigem token.
 | PUT, DELETE | `/users/me/ratings/{movie_id}` 🔒 | Avaliação |
 | GET | `/users/me/recommendations` 🔒 | Recomendações |
 
-Exemplo: `/movies?search=matrix&genre=Sci-Fi`
-
+Mais exemplos em [docs/exemplos.md](docs/exemplos.md).
 Documentação interativa: http://127.0.0.1:8000/docs
+
+## Como as recomendações funcionam
+Cada filme vira um vetor TF-IDF com gênero, década e tags. O perfil do usuário
+combina os filmes que ele avaliou bem (peso pela nota) e os gêneros favoritos.
+Os filmes mais próximos do perfil, pela similaridade do cosseno, são
+recomendados, com uma explicação. O modelo fica em cache e é refeito quando o
+catálogo muda.
+
+## Avaliação do modelo
+Compara o modelo com um baseline de popularidade, usando as avaliações reais
+do MovieLens. As avaliações mais antigas de cada usuário (80%) formam o perfil.
+Nas mais recentes, o filme é relevante quando a nota é 4 ou mais.
+
+```powershell
+python -m scripts.evaluate
+```
+
+Métricas: precisão, revocação, taxa de acerto e cobertura do catálogo (top-10).
+Os resultados serão registrados aqui.
 
 ## Testes
 ```powershell
 python -m pytest -v
 ```
+Os testes também rodam no GitHub Actions a cada push.
 
 ## Roadmap
-Avaliação do modelo, qualidade, sistema híbrido, IA e interface.
+Sistema híbrido, IA generativa e interface web.
 
 ## Créditos
 Dados do [MovieLens](https://grouplens.org/datasets/movielens/), do GroupLens,
