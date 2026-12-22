@@ -5,6 +5,7 @@ import pandas as pd
 from app.core.database import SessionLocal
 from app.recommendation.content import ContentRecommender
 from app.recommendation.evaluation import evaluate
+from app.recommendation.hybrid import HYBRID_ALPHA
 from app.repositories import recommendation as repository
 
 DATASET_DIR = Path("data/ml-latest-small")
@@ -26,6 +27,7 @@ def main() -> None:
     )
 
     print(f"Avaliação offline: top-{K}, divisão temporal 80/20")
+    print(f"Peso do conteúdo no híbrido: {HYBRID_ALPHA}")
     print(f"Usuários avaliados: {results['conteudo'].users}\n")
     print(f"{'Método':<14}{'Precisão':>10}{'Revocação':>11}{'Acerto':>9}{'Cobertura':>11}")
     for name, metrics in results.items():

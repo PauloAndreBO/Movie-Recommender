@@ -39,6 +39,19 @@ def test_content_beats_popularity_on_simple_case(ratings: pd.DataFrame) -> None:
     assert results["popularidade"].precision == pytest.approx(0.0)
 
 
+def test_hybrid_is_reported_and_falls_back_to_content(
+    ratings: pd.DataFrame,
+) -> None:
+    results = evaluate(
+        ContentRecommender(DOCUMENTS), ratings, k=1, min_ratings=5
+    )
+
+    assert set(results) == {"conteudo", "colaborativo", "hibrido", "popularidade"}
+    # Sem dados suficientes, o colaborativo não recomenda e o híbrido vira conteúdo.
+    assert results["colaborativo"].precision == pytest.approx(0.0)
+    assert results["hibrido"].precision == pytest.approx(results["conteudo"].precision)
+
+
 def test_users_with_few_ratings_are_ignored(ratings: pd.DataFrame) -> None:
     results = evaluate(
         ContentRecommender(DOCUMENTS), ratings, k=1, min_ratings=10
