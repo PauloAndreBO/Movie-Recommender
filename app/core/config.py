@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     secret_key: SecretStr = Field(min_length=32)  # obrigatória, sem padrão
     access_token_expire_minutes: int = 60
 
+    # IA generativa (opcional): sem chave, os recursos de IA ficam desligados.
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-3.8-flash"
+    llm_timeout_seconds: float = 20.0
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
