@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import Genre, Movie, MovieTag, Rating
@@ -7,6 +7,15 @@ from app.models.movie import movie_genres
 
 def genre_term(name: str) -> str:
     return f"genero:{name.lower()}"
+
+
+def catalog_signature(db: Session) -> tuple[int, int, int]:
+    """Contagens baratas que mudam quando filmes, gêneros ou tags mudam."""
+    return (
+        db.scalar(select(func.count()).select_from(Movie)) or 0,
+        db.scalar(select(func.count()).select_from(MovieTag)) or 0,
+        db.scalar(select(func.count()).select_from(movie_genres)) or 0,
+    )
 
 
 def load_documents(db: Session) -> dict[int, list[str]]:

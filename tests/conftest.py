@@ -12,6 +12,13 @@ from sqlalchemy.pool import StaticPool
 
 from app.core.database import Base, get_db
 from app.main import app
+from app.services.recommendation import clear_cache
+
+
+@pytest.fixture(autouse=True)
+def reset_recommendation_cache() -> None:
+    """Cada teste começa sem modelo em cache."""
+    clear_cache()
 
 
 @pytest.fixture

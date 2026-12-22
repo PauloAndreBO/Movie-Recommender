@@ -11,9 +11,16 @@ class ContentRecommender:
     def __init__(self, documents: dict[int, list[str]]) -> None:
         self.ids = list(documents)
         self.index = {movie_id: i for i, movie_id in enumerate(self.ids)}
+        self.with_features = {
+            movie_id for movie_id, terms in documents.items() if terms
+        }
         # Cada documento já é uma lista de termos.
         self.vectorizer = TfidfVectorizer(analyzer=lambda terms: terms)
         self.matrix = self.vectorizer.fit_transform(documents.values())
+
+    def has_features(self, movie_id: int) -> bool:
+        """Informa se o filme tem alguma característica para comparar."""
+        return movie_id in self.with_features
 
     def similar(self, movie_id: int, limit: int) -> list[tuple[int, float]]:
         vector = self.matrix[self.index[movie_id]]
