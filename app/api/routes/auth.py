@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.rate_limit import login_limiter
 from app.core.security import create_access_token
 from app.schemas.user import Token, UserCreate, UserRead
 from app.services import auth as auth_service
@@ -23,14 +24,31 @@ def register(data: UserCreate, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=Token)
 def login(
-    form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
+    request: Request,
+    form: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
 ):
+    # A chave combina IP e e-mail: quem erra não bloqueia a conta de outra pessoa.
+    client_ip = request.client.host if request.client else "desconhecido"
+    key = (client_ip, form.username.lower())
+
+    wait = login_limiter.retry_after(key)
+    if wait:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Muitas tentativas de login. Tente novamente mais tarde.",
+            headers={"Retry-After": str(wait)},
+        )
+
     # O padrão OAuth2 chama o campo de "username"; aqui ele é o e-mail.
     user = auth_service.authenticate(db, form.username, form.password)
     if user is None:
+        login_limiter.register_failure(key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="E-mail ou senha incorretos.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    login_limiter.reset(key)
     return Token(access_token=create_access_token(user.id))

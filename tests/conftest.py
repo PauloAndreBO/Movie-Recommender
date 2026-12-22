@@ -11,14 +11,16 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.core.database import Base, get_db
+from app.core.rate_limit import login_limiter
 from app.main import app
 from app.services.recommendation import clear_cache
 
 
 @pytest.fixture(autouse=True)
-def reset_recommendation_cache() -> None:
-    """Cada teste começa sem modelo em cache."""
+def reset_global_state() -> None:
+    """Cada teste começa sem modelo em cache e sem tentativas de login."""
     clear_cache()
+    login_limiter.clear()
 
 
 @pytest.fixture
