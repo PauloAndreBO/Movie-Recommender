@@ -1,3 +1,6 @@
+from datetime import datetime
+
+import pandas as pd
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -18,6 +21,14 @@ def catalog_signature(db: Session) -> tuple[int, int, int]:
     )
 
 
+def ratings_signature(db: Session) -> tuple[int, datetime | None]:
+    """Muda quando uma avaliação é criada, alterada ou removida."""
+    count, latest = db.execute(
+        select(func.count(Rating.id), func.max(Rating.updated_at))
+    ).one()
+    return count, latest
+
+
 def load_documents(db: Session) -> dict[int, list[str]]:
     """Características de cada filme, na forma de lista de termos."""
     documents: dict[int, list[str]] = {}
@@ -34,6 +45,14 @@ def load_documents(db: Session) -> dict[int, list[str]]:
         documents[movie_id].append(f"tag:{tag}")
 
     return documents
+
+
+def load_interactions(db: Session) -> pd.DataFrame:
+    """Todas as avaliações, no formato usado pelo recomendador colaborativo."""
+    rows = db.execute(select(Rating.user_id, Rating.movie_id, Rating.score)).all()
+    return pd.DataFrame(
+        [tuple(row) for row in rows], columns=["userId", "movieId", "rating"]
+    )
 
 
 def get_user_ratings(db: Session, user_id: int) -> list[Rating]:
