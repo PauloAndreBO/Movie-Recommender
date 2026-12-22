@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 
 from app.api.routes import auth, health, movies, recommendations, users
 from app.core.config import get_settings
@@ -23,6 +24,12 @@ app = FastAPI(
     description="API REST de recomendação personalizada de filmes.",
     lifespan=lifespan,
 )
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/docs")
+
 
 for module in (health, movies, auth, users, recommendations):
     app.include_router(module.router)
