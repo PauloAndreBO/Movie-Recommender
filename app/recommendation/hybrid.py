@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 
 # Peso do conteúdo na mistura (o restante é do colaborativo).
-HYBRID_ALPHA = 0.5
+# Escolhido com scripts/tune_alpha.py: acima de 0.3 a precisão cai bastante.
+HYBRID_ALPHA = 0.2
 # Quantos candidatos cada método entrega antes da mistura.
 CANDIDATES = 200
 
