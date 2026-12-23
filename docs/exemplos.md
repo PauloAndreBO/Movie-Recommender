@@ -28,4 +28,26 @@ Invoke-RestMethod "$base/users/me/recommendations?limit=5" -Headers $headers |
   ConvertTo-Json -Depth 5
 ```
 
-Cada recomendação traz o filme, a similaridade e o motivo (`reason`).
+Cada recomendação traz o filme, a pontuação (`similarity`), o motivo (`reason`)
+e `ai_explained`, que indica se o motivo foi reescrito pela IA.
+
+## Recursos de IA (exigem `GEMINI_API_KEY` no `.env`)
+Sem a chave, estas chamadas respondem `503`.
+
+Motivos reescritos pela IA (máximo de 10 filmes):
+```powershell
+Invoke-RestMethod "$base/users/me/recommendations?limit=5&explain=true" -Headers $headers |
+  ConvertTo-Json -Depth 5
+```
+
+Busca em linguagem natural. Os bytes em UTF-8 preservam os acentos no
+Windows PowerShell:
+```powershell
+$pedido = '{"query":"ficção científica sobre viagem no tempo, tipo De Volta para o Futuro","limit":5}'
+Invoke-RestMethod -Method Post "$base/recommendations/search" -Headers $headers `
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($pedido)) | ConvertTo-Json -Depth 6
+```
+
+A resposta traz `interpretation` (como a IA entendeu o pedido, já validado contra
+o catálogo) e `results` (filmes escolhidos pelo motor de recomendação).
