@@ -22,6 +22,7 @@ def main() -> None:
 
     print(
         f"Modelo: {settings.gemini_model} | "
+        f"reserva: {settings.gemini_fallback_model or 'nenhum'} | "
         f"raciocínio: {settings.gemini_thinking_level or 'padrão'} | "
         f"limite: {settings.llm_timeout_seconds:g} s"
     )
@@ -35,6 +36,8 @@ def main() -> None:
         f"1/2 Chave e conexão ok ({len(models)} modelos listados, "
         f"{time.perf_counter() - start:.1f} s)."
     )
+    flash = [name for name in models if "flash" in name]
+    print(f"    Modelos flash na lista: {', '.join(flash) or 'nenhum'}")
     if settings.gemini_model not in models:
         print(
             "    Aviso: o modelo configurado não está na primeira página da lista. "
