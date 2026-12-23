@@ -18,4 +18,5 @@ def get_llm_client() -> LLMClient | None:
         model=settings.gemini_model,
         timeout=settings.llm_timeout_seconds,
         thinking_level=settings.gemini_thinking_level.strip() or None,
+        fallback_model=settings.gemini_fallback_model.strip() or None,
     )
