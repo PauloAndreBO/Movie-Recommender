@@ -17,34 +17,62 @@ class GeminiClient:
         self,
         api_key: str,
         model: str,
-        timeout: float = 20.0,
+        timeout: float = 45.0,
+        thinking_level: str | None = None,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         self._api_key = api_key
         self._model = model
         self._timeout = timeout
+        self._thinking_level = thinking_level
         self._transport = transport
 
     def generate_json(self, prompt: str, schema: dict[str, Any]) -> str:
-        url = f"{BASE_URL}/{self._model}:generateContent"
-        body = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "responseFormat": {
-                    "text": {"mimeType": "APPLICATION_JSON", "schema": schema}
-                }
-            },
+        generation_config: dict[str, Any] = {
+            "responseFormat": {
+                "text": {"mimeType": "APPLICATION_JSON", "schema": schema}
+            }
         }
+        if self._thinking_level:
+            generation_config["thinkingConfig"] = {
+                "thinkingLevel": self._thinking_level
+            }
+
+        response = self._send(
+            "POST",
+            f"{BASE_URL}/{self._model}:generateContent",
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": generation_config,
+            },
+        )
+        return _extract_text(response)
+
+    def list_models(self) -> list[str]:
+        """Nomes dos modelos da primeira página; serve para testar chave e rede."""
+        response = self._send("GET", BASE_URL)
+        try:
+            return [
+                str(model["name"]).removeprefix("models/")
+                for model in response.json()["models"]
+            ]
+        except (ValueError, KeyError, TypeError) as error:
+            raise LLMError("Resposta inesperada do provedor de IA.") from error
+
+    def _send(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         # A chave vai em cabeçalho, nunca na URL, para não aparecer em logs.
         headers = {"x-goog-api-key": self._api_key}
-
         try:
             with httpx.Client(
                 transport=self._transport, timeout=self._timeout
             ) as client:
-                response = client.post(url, json=body, headers=headers)
+                response = client.request(method, url, headers=headers, **kwargs)
         except httpx.HTTPError as error:
-            logger.warning("Falha de rede ao chamar o Gemini: %s", type(error).__name__)
+            logger.warning(
+                "Falha de rede ao chamar o Gemini (%s, limite de %g s).",
+                type(error).__name__,
+                self._timeout,
+            )
             raise LLMError("Falha de comunicação com o provedor de IA.") from error
 
         if response.status_code != 200:
@@ -56,7 +84,7 @@ class GeminiClient:
             raise LLMError(
                 f"O provedor de IA respondeu com erro {response.status_code}."
             )
-        return _extract_text(response)
+        return response
 
 
 def _error_message(response: httpx.Response) -> str:
@@ -70,6 +98,9 @@ def _extract_text(response: httpx.Response) -> str:
     try:
         parts = response.json()["candidates"][0]["content"]["parts"]
     except (ValueError, KeyError, IndexError, TypeError) as error:
+        logger.warning(
+            "Gemini respondeu 200, mas sem texto utilizável: %s", response.text[:300]
+        )
         raise LLMError("Resposta inesperada do provedor de IA.") from error
 
     text = "".join(
@@ -80,5 +111,6 @@ def _extract_text(response: httpx.Response) -> str:
         and not part.get("thought")
     )
     if not text.strip():
+        logger.warning("Gemini respondeu 200, mas com texto vazio.")
         raise LLMError("O provedor de IA devolveu uma resposta vazia.")
     return text
