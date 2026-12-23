@@ -1,6 +1,11 @@
 from fastapi.testclient import TestClient
 
-from app.core.rate_limit import AttemptLimiter, login_limiter
+from app.core.rate_limit import (
+    AttemptLimiter,
+    login_ip_limiter,
+    login_limiter,
+    register_limiter,
+)
 
 USER = {"name": "Ana", "email": "ana@example.com", "password": "senha-segura-123"}
 WRONG = {"username": USER["email"], "password": "errada-123"}
@@ -70,3 +75,37 @@ def test_successful_login_resets_counter(client: TestClient) -> None:
 
     for _ in range(login_limiter.max_attempts - 1):
         assert client.post("/auth/login", data=WRONG).status_code == 401
+
+
+def test_login_is_blocked_per_ip_even_with_different_emails(client: TestClient) -> None:
+    client.post("/auth/register", json=USER)
+
+    for n in range(login_ip_limiter.max_attempts):
+        response = client.post(
+            "/auth/login",
+            data={"username": f"alvo{n}@example.com", "password": "errada-123"},
+        )
+        assert response.status_code == 401
+
+    blocked = client.post(
+        "/auth/login",
+        data={"username": USER["email"], "password": USER["password"]},
+    )
+
+    assert blocked.status_code == 429
+    assert int(blocked.headers["Retry-After"]) > 0
+
+
+def test_registration_is_limited_per_ip(client: TestClient) -> None:
+    for n in range(register_limiter.max_attempts):
+        response = client.post(
+            "/auth/register", json={**USER, "email": f"pessoa{n}@example.com"}
+        )
+        assert response.status_code == 201
+
+    blocked = client.post(
+        "/auth/register", json={**USER, "email": "excedente@example.com"}
+    )
+
+    assert blocked.status_code == 429
+    assert int(blocked.headers["Retry-After"]) > 0

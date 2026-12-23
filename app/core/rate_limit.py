@@ -6,7 +6,7 @@ from threading import Lock
 
 
 class AttemptLimiter:
-    """Limita tentativas falhas por chave dentro de uma janela de tempo.
+    """Limita tentativas por chave dentro de uma janela de tempo.
 
     Fica na memória do processo: é zerado ao reiniciar o servidor.
     """
@@ -26,7 +26,7 @@ class AttemptLimiter:
         self._lock = Lock()
 
     def _active(self, key: Hashable, now: float) -> deque[float] | None:
-        """Falhas ainda dentro da janela (chamar com o lock já obtido)."""
+        """Tentativas ainda dentro da janela (chamar com o lock já obtido)."""
         attempts = self._failures.get(key)
         if attempts is None:
             return None
@@ -62,6 +62,9 @@ class AttemptLimiter:
                 )
             attempts.append(now)
 
+    # Para usos em que toda chamada conta, não só as que falham.
+    register_attempt = register_failure
+
     def reset(self, key: Hashable) -> None:
         with self._lock:
             self._failures.pop(key, None)
@@ -73,3 +76,7 @@ class AttemptLimiter:
 
 # 5 erros de senha por e-mail e IP a cada 15 minutos.
 login_limiter = AttemptLimiter(max_attempts=5, window_seconds=15 * 60)
+# 20 erros de login por IP a cada 15 minutos, qualquer que seja o e-mail.
+login_ip_limiter = AttemptLimiter(max_attempts=20, window_seconds=15 * 60)
+# 10 cadastros por IP por hora.
+register_limiter = AttemptLimiter(max_attempts=10, window_seconds=60 * 60)
