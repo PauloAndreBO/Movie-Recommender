@@ -129,10 +129,10 @@ nunca na URL. O provedor é intercambiável (`app/llm`).
 filmes que você avaliou bem e seus gêneros favoritos são enviados ao Google. Nome e
 e-mail nunca são enviados. Leia os termos do provedor antes de usar dados de terceiros.
 
-**Estado da validação:** a integração está implementada e coberta por testes com um
-modelo falso. A chamada real ao Gemini ainda não foi validada: nos testes feitos, o
-serviço respondeu `503` por alta demanda. O cliente repete a chamada e aceita um modelo
-reserva (`GEMINI_FALLBACK_MODEL`). O diagnóstico é `python -m scripts.check_gemini`.
+**Estado da validação:** a chamada real ao Gemini foi validada com
+`python -m scripts.check_gemini`. Os testes automáticos usam um modelo falso. O tempo de
+resposta varia entre modelos; o cliente aceita um modelo reserva
+(`GEMINI_FALLBACK_MODEL`).
 
 ## Como executar (Windows)
 Requer Python 3.11 ou superior.
@@ -170,6 +170,7 @@ A documentação interativa fica em http://127.0.0.1:8000/docs.
 | `DATABASE_URL` | Endereço do banco |
 | `SECRET_KEY` | Chave do JWT, com 32 caracteres ou mais (obrigatória) |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Validade do token |
+| `CORS_ORIGINS` | Origens liberadas no CORS, separadas por vírgula (vazio desliga) |
 | `GEMINI_API_KEY` | Chave da IA (opcional) |
 | `GEMINI_MODEL` | Modelo do Gemini; confira o nome atual na documentação do Google |
 | `GEMINI_FALLBACK_MODEL` | Modelo reserva para sobrecarga (opcional) |
@@ -211,7 +212,7 @@ Exemplos prontos em [docs/exemplos.md](docs/exemplos.md).
   servidor enxerga (atrás de proxy, é preciso ajustar).
 - Não há renovação nem revogação de tokens.
 - O cadastro responde `409` para e-mail repetido, o que revela que o e-mail existe.
-- Sem HTTPS nem CORS configurados: para publicar, use um proxy com TLS.
+- Sem HTTPS: para publicar, use um proxy com TLS. O CORS vem desligado (`CORS_ORIGINS`).
 - Tabelas criadas direto pelo SQLAlchemy, sem migrações.
 
 ## Testes
@@ -223,7 +224,6 @@ Os dois comandos rodam no GitHub Actions a cada push. Os testes de IA usam um mo
 falso, sem rede e sem custo.
 
 ## Roadmap
-- Validar a integração com o Gemini real
 - Interface web
 - PostgreSQL e migrações com Alembic
 - Limitador de uso compartilhado entre instâncias
@@ -236,3 +236,7 @@ falso, sem rede e sem custo.
   MovieLens Datasets: History and Context. ACM TiiS 5, 4, Article 19.
 - Os ids do TMDB vêm do arquivo `links.csv` do MovieLens. A API do TMDB não é usada.
 - Recursos de IA opcionais usam a API Gemini, do Google.
+
+
+## Licença
+Código sob a licença [MIT](LICENSE). Os dados do MovieLens seguem os termos do GroupLens.
