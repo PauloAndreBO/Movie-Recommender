@@ -31,7 +31,7 @@ def main() -> None:
     try:
         models = client.list_models()
     except LLMError as error:
-        raise SystemExit(f"1/2 Falhou ao testar chave e conexão: {error}")
+        raise SystemExit(f"1/2 Falhou ao testar chave e conexão: {error}") from error
     print(
         f"1/2 Chave e conexão ok ({len(models)} modelos listados, "
         f"{time.perf_counter() - start:.1f} s)."
@@ -50,7 +50,7 @@ def main() -> None:
     except LLMError as error:
         raise SystemExit(
             f"2/2 Falhou na geração após {time.perf_counter() - start:.1f} s: {error}"
-        )
+        ) from error
     print(f"2/2 Resposta em {time.perf_counter() - start:.1f} s: {text}")
 
 

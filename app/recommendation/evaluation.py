@@ -90,7 +90,7 @@ def evaluate(
         seen = {int(movie_id) for movie_id in train_user["movieId"]}
         weights = {
             int(movie_id): float(score) - 3
-            for movie_id, score in zip(liked["movieId"], liked["rating"])
+            for movie_id, score in zip(liked["movieId"], liked["rating"], strict=True)
         }
         content = recommender.recommend(weights, [], seen, CANDIDATES)
         collaborative_ranked = collaborative.recommend(weights, seen, CANDIDATES)
