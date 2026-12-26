@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     secret_key: SecretStr = Field(min_length=32)  # obrigatória, sem padrão
     access_token_expire_minutes: int = 60
 
+    # Origens liberadas no CORS, separadas por vírgula. Vazio = CORS desligado.
+    cors_origins: str = ""
+
     # IA generativa (opcional): sem chave, os recursos de IA ficam desligados.
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.8-flash"

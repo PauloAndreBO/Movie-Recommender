@@ -6,6 +6,7 @@ from fastapi.responses import RedirectResponse
 
 from app.api.routes import auth, health, movies, recommendations, users
 from app.core.config import get_settings
+from app.core.cors import add_cors
 from app.core.database import Base, engine
 
 settings = get_settings()
@@ -24,6 +25,8 @@ app = FastAPI(
     description="API REST de recomendação personalizada de filmes.",
     lifespan=lifespan,
 )
+
+add_cors(app, settings.cors_origins)
 
 
 @app.get("/", include_in_schema=False)
