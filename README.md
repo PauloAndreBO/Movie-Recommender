@@ -1,6 +1,6 @@
 # Movie Recommender
 
-![Testes](https://github.com/SEU_USUARIO/movie-recommender/actions/workflows/tests.yml/badge.svg)
+![Testes](https://github.com/PauloAndreBO/movie-recommender/actions/workflows/tests.yml/badge.svg)
 
 API REST de recomendação personalizada de filmes, feita com FastAPI. Combina
 recomendação por conteúdo, filtragem colaborativa e um sistema híbrido, avaliados
