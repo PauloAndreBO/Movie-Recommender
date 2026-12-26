@@ -18,7 +18,7 @@ class Settings(BaseSettings):
 
     # IA generativa (opcional): sem chave, os recursos de IA ficam desligados.
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-3.8-flash"
+    gemini_model: str = "gemini-3.1-flash-lite"
     # Usado quando o modelo principal está sobrecarregado. Vazio = sem reserva.
     gemini_fallback_model: str = ""
     # Nível de raciocínio do modelo ("low" responde mais rápido). Vazio = padrão.
