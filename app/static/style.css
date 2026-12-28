@@ -23,6 +23,15 @@ button {
   padding: 0.5rem;
 }
 
+details,
+section {
+  margin: 1rem 0;
+}
+
+section li {
+  margin-bottom: 0.5rem;
+}
+
 #search {
   flex: 1;
   min-width: 12rem;
@@ -37,6 +46,9 @@ button {
 }
 
 #movies li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   border: 1px solid #8886;
   border-radius: 0.5rem;
   padding: 0.75rem;
