@@ -52,6 +52,7 @@ movie-recommender/
 │   ├── repositories/              # consultas ao banco
 │   ├── schemas/                   # formatos de entrada e saída
 │   ├── services/                  # regras de negócio e importações
+│   ├── static/                    # interface web (HTML, CSS e JavaScript)
 │   └── main.py
 ├── docs/exemplos.md               # exemplos de uso da API
 ├── scripts/                       # importação, avaliação e diagnóstico
