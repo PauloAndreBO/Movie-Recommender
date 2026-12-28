@@ -22,6 +22,7 @@ funciona.
 - Busca em linguagem natural e explicações reescritas por IA (opcional)
 - Testes automáticos e verificação de estilo no GitHub Actions
 - Interface web em `/app` com busca de filmes e login
+- Interface web em `/app` com cadastro, login, busca, avaliações e recomendações
 
 ## Tecnologias
 Python, FastAPI, SQLite, SQLAlchemy 2, Pydantic, Pandas, Scikit-learn, PyJWT,
