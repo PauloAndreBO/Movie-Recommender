@@ -21,6 +21,7 @@ funciona.
 - Avaliação offline com métricas e comparação com um baseline de popularidade
 - Busca em linguagem natural e explicações reescritas por IA (opcional)
 - Testes automáticos e verificação de estilo no GitHub Actions
+- Interface web em `/app` com busca de filmes e login
 
 ## Tecnologias
 Python, FastAPI, SQLite, SQLAlchemy 2, Pydantic, Pandas, Scikit-learn, PyJWT,
