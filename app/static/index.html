@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movie Recommender</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Movie Recommender</h1>
+    <form id="filters">
+      <input id="search" type="search" placeholder="Título do filme" aria-label="Título">
+      <select id="genre" aria-label="Gênero">
+        <option value="">Todos os gêneros</option>
+      </select>
+      <input id="year" type="number" placeholder="Ano" aria-label="Ano">
+      <button type="submit">Buscar</button>
+    </form>
+    <p id="status" role="status"></p>
+    <ul id="movies"></ul>
+    <nav>
+      <button id="previous" type="button">Anterior</button>
+      <button id="next" type="button">Próxima</button>
+    </nav>
+  </main>
+</body>
+</html>
