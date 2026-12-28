@@ -17,6 +17,15 @@
         <input id="password" type="password" placeholder="Senha" aria-label="Senha" required>
         <button type="submit">Entrar</button>
       </form>
+      <details>
+        <summary>Criar conta</summary>
+        <form id="register">
+          <input id="new-name" placeholder="Nome" aria-label="Nome" minlength="2" maxlength="100" required>
+          <input id="new-email" type="email" placeholder="E-mail" aria-label="E-mail do cadastro" required>
+          <input id="new-password" type="password" placeholder="Senha (8 ou mais)" aria-label="Senha do cadastro" minlength="8" maxlength="128" required>
+          <button type="submit">Cadastrar</button>
+        </form>
+      </details>
     </div>
     <button id="logout" type="button" hidden>Sair</button>
     <p id="auth-status" role="status"></p>
