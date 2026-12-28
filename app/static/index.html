@@ -6,10 +6,20 @@
   <title>Movie Recommender</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script src="auth.js" defer></script>
 </head>
 <body>
   <main>
     <h1>Movie Recommender</h1>
+    <div id="login-area">
+      <form id="login">
+        <input id="email" type="email" placeholder="E-mail" aria-label="E-mail" required>
+        <input id="password" type="password" placeholder="Senha" aria-label="Senha" required>
+        <button type="submit">Entrar</button>
+      </form>
+    </div>
+    <button id="logout" type="button" hidden>Sair</button>
+    <p id="auth-status" role="status"></p>
     <form id="filters">
       <input id="search" type="search" placeholder="Título do filme" aria-label="Título">
       <select id="genre" aria-label="Gênero">
