@@ -4,16 +4,18 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, ValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.rate_limit import AttemptLimiter
 from app.llm.base import LLMClient, LLMError
-from app.models import Movie, User
+from app.models import Movie, MovieTag, User
 from app.recommendation.hybrid import CANDIDATES
 from app.repositories import movie as movie_repository
 from app.repositories import recommendation as repository
 from app.repositories import search as search_repository
 from app.services.recommendation import LIKED_SCORE, get_recommender
+from app.services.tag_ranking import prioritize
 
 logger = logging.getLogger(__name__)
 
@@ -236,12 +238,21 @@ def natural_search(
     reference_ids = [movie.id for movie in interpretation.references]
     titles = {movie.id: movie.title for movie in interpretation.references}
     rated = {rating.movie_id for rating in repository.get_user_ratings(db, user.id)}
+    excluded = rated | set(reference_ids)
 
     ranked = recommender.recommend(
         {movie_id: 1.0 for movie_id in reference_ids},
         terms,
-        rated | set(reference_ids),
+        excluded,
         CANDIDATES,
+    )
+    tag_rows = db.execute(
+        select(MovieTag.movie_id, MovieTag.tag).where(
+            MovieTag.tag.in_(interpretation.keywords)
+        )
+    ).all()
+    ranked, matched = prioritize(
+        ranked, [(row.movie_id, row.tag) for row in tag_rows], query, excluded
     )
     movies = repository.get_movies(db, [movie_id for movie_id, _ in ranked])
 
@@ -252,7 +263,9 @@ def natural_search(
             continue
 
         source = recommender.closest(movie_id, reference_ids)
-        if source is not None:
+        if movie_id in matched:
+            reason = f"Marcado pelos usuários com: {', '.join(matched[movie_id])}."
+        elif source is not None:
             reason = f"Parecido com {titles[source]}, que você citou no pedido."
         elif interpretation.genres:
             reason = f"Combina com o seu pedido: {', '.join(interpretation.genres)}."
