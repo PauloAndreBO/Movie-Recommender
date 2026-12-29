@@ -1,41 +1,51 @@
 :root {
   color-scheme: light dark;
   font-family: system-ui, sans-serif;
+  --accent: #d9364f;
+  --card: light-dark(#fff, #1d1d24);
+  --line: light-dark(#ddd, #34343f);
+  background: light-dark(#f4f4f6, #111116);
 }
 
-main {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1rem;
-}
+[hidden] { display: none !important; }
 
-form,
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
+main { max-width: 64rem; margin: 0 auto; padding: 1rem; }
 
-input,
-select,
-button {
+header { display: flex; justify-content: space-between; align-items: center; }
+
+h1 { color: var(--accent); }
+
+form, nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+input, select, button {
   font: inherit;
-  padding: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
 }
 
-details,
-section {
-  margin: 1rem 0;
+button { background: var(--accent); color: #fff; border: 0; cursor: pointer; }
+
+button:disabled { opacity: 0.4; cursor: default; }
+
+#login-area {
+  max-width: 22rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
 }
 
-section li {
-  margin-bottom: 0.5rem;
-}
+#login-area form { flex-direction: column; }
 
-#search {
-  flex: 1;
-  min-width: 12rem;
-}
+details, section { margin: 1rem 0; }
+
+summary { cursor: pointer; margin-bottom: 0.75rem; }
+
+section li { margin-bottom: 0.5rem; }
+
+#search { flex: 1; min-width: 12rem; }
 
 #movies {
   display: grid;
@@ -49,7 +59,8 @@ section li {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border: 1px solid #8886;
-  border-radius: 0.5rem;
-  padding: 0.75rem;
+  padding: 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
 }
