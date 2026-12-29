@@ -24,13 +24,7 @@ button.addEventListener("click", async () => {
     if (!response.ok) throw new Error(`Erro ${response.status}`);
     const data = await response.json();
     if (!data.length) return showMessage("Avalie alguns filmes primeiro.");
-    list.replaceChildren(
-      ...data.map(({ movie, reason }) => {
-        const item = document.createElement("li");
-        item.textContent = `${movie.title}: ${reason}`;
-        return item;
-      }),
-    );
+    list.replaceChildren(...data.map(({ movie, reason }) => movieLine(movie, reason)));
   } catch (error) {
     showMessage(error.message);
   }

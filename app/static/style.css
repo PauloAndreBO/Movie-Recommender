@@ -80,3 +80,19 @@ section li {
   border-left: 4px solid var(--accent);
   border-radius: 0.5rem;
 }
+
+.poster {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  background: var(--line);
+}
+
+.with-poster { display: flex; gap: 1rem; align-items: center; }
+
+.with-poster .poster { width: 5rem; flex-shrink: 0; }
+
+footer { margin-top: 2rem; font-size: 0.8rem; opacity: 0.7; }

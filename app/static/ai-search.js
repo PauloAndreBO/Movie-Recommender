@@ -25,6 +25,7 @@
   const errors = {
     401: "Sessão expirada. Saia e entre de novo.",
     429: "Muitas buscas seguidas. Aguarde um minuto.",
+    502: "A IA não respondeu. Tente de novo.",
     503: "A IA está indisponível no momento.",
   };
 
@@ -48,7 +49,7 @@
         throw new Error(errors[response.status] ?? `Erro ${response.status}`);
       }
       const { results } = await response.json();
-      const lines = results.map(({ movie, reason }) => line(`${movie.title}: ${reason}`));
+      const lines = results.map(({ movie, reason }) => movieLine(movie, reason));
       output.replaceChildren(...(lines.length ? lines : [line("Nenhum filme encontrado.")]));
     } catch (error) {
       output.replaceChildren(line(error.message));
