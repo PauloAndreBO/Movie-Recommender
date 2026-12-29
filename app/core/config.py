@@ -15,7 +15,8 @@ class Settings(BaseSettings):
 
     # Origens liberadas no CORS, separadas por vírgula. Vazio = CORS desligado.
     cors_origins: str = ""
-
+    # Pôsteres (opcional): sem token, os filmes aparecem sem imagem.
+    tmdb_api_token: SecretStr | None = None
     # IA generativa (opcional): sem chave, os recursos de IA ficam desligados.
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.1-flash-lite"

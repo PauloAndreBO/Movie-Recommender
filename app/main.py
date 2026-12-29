@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routes import auth, health, movies, recommendations, users
+from app.api.routes import auth, health, movies, posters, recommendations, users
 from app.core.config import get_settings
 from app.core.cors import add_cors
 from app.core.database import Base, engine
@@ -37,7 +37,7 @@ def root() -> RedirectResponse:
     return RedirectResponse(url="/docs")
 
 
-for module in (health, movies, auth, users, recommendations):
+for module in (health, movies, posters, auth, users, recommendations):
     app.include_router(module.router)
 
 # Interface web: arquivos estáticos servidos pela própria API.
