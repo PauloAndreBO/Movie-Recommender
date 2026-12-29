@@ -24,6 +24,7 @@ funciona.
 - Interface web em `/app` com busca de filmes e login
 - Interface web em `/app` com cadastro, login, busca, avaliações e recomendações
 - Interface web em `/app` com cadastro, login, busca (também por IA), avaliações e recomendações
+- Pôsteres dos filmes pela API do TMDB (opcional)
 
 
 
@@ -182,6 +183,7 @@ A documentação interativa fica em http://127.0.0.1:8000/docs.
 | `GEMINI_FALLBACK_MODEL` | Modelo reserva para sobrecarga (opcional) |
 | `GEMINI_THINKING_LEVEL` | Nível de raciocínio (`low` responde mais rápido) |
 | `LLM_TIMEOUT_SECONDS` | Tempo máximo de espera pela IA |
+| `TMDB_API_TOKEN` | Token do TMDB para os pôsteres (opcional) |
 
 ## Endpoints
 Rotas com 🔒 exigem token. A raiz `/` redireciona para `/docs`.
@@ -192,6 +194,7 @@ Rotas com 🔒 exigem token. A raiz `/` redireciona para `/docs`.
 | GET | `/movies` | Lista, busca e filtros (`search`, `genre`, `year`, `page`, `size`) |
 | GET | `/movies/{id}` | Detalhes do filme |
 | GET | `/movies/{id}/similar` | Filmes parecidos |
+| GET | `/movies/{id}/poster` | Redireciona para o pôster no TMDB |
 | GET | `/genres` | Gêneros |
 | POST | `/auth/register` | Cadastro |
 | POST | `/auth/login` | Login |
@@ -201,6 +204,7 @@ Rotas com 🔒 exigem token. A raiz `/` redireciona para `/docs`.
 | PUT, DELETE | `/users/me/ratings/{movie_id}` 🔒 | Avaliação |
 | GET | `/users/me/recommendations` 🔒 | Recomendações (`explain=true` usa IA) |
 | POST | `/recommendations/search` 🔒 | Busca em linguagem natural (IA) |
+
 
 Exemplos prontos em [docs/exemplos.md](docs/exemplos.md).
 
@@ -239,8 +243,9 @@ falso, sem rede e sem custo.
 ## Créditos
 - Dados do [MovieLens](https://grouplens.org/datasets/movielens/), do GroupLens, não
   distribuídos neste repositório. F. Maxwell Harper e Joseph A. Konstan. 2015. The
-  MovieLens Datasets: History and Context. ACM TiiS 5, 4, Article 19.
-- Os ids do TMDB vêm do arquivo `links.csv` do MovieLens. A API do TMDB não é usada.
+  MovieLens Datasets: History and Context. ACM TiiS 5, 4, Article 19. 
+- Os ids do TMDB vêm do arquivo `links.csv` do MovieLens. Os pôsteres vêm da API do TMDB.
+  This product uses the TMDB API but is not endorsed or certified by TMDB.
 - Recursos de IA opcionais usam a API Gemini, do Google.
 
 
