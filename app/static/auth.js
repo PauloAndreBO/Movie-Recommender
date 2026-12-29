@@ -2,10 +2,11 @@ const TOKEN_KEY = "token";
 const element = (id) => document.getElementById(id);
 
 function showSession() {
-    const logged = Boolean(sessionStorage.getItem(TOKEN_KEY));
-    element("login-area").hidden = logged;
-    element("logout").hidden = !logged;
-    element("auth-status").textContent = logged ? "Você está conectado." : "";
+  const logged = Boolean(sessionStorage.getItem(TOKEN_KEY));
+  element("login-area").hidden = logged;
+  element("app-area").hidden = !logged;
+  element("logout").hidden = !logged;
+  element("auth-status").textContent = logged ? "Você está conectado." : "";
 }
 
 async function signIn(email, password) {
