@@ -29,10 +29,17 @@ function posterImage(movie) {
 function movieLine(movie, reason) {
   const item = document.createElement("li");
   item.className = "with-poster";
+  item.tabIndex = 0;
+  item.style.cursor = "pointer";
+  item.addEventListener("click", () => showDetails(movie));
+  item.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") showDetails(movie);
+  });
   const text = document.createElement("p");
   text.textContent = `${movie.title}: ${reason}`;
   item.append(posterImage(movie), text);
   return item;
+}
 }
 
 function movieItem(movie) {
