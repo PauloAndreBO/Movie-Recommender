@@ -97,7 +97,7 @@ link.href = "https://www.themoviedb.org";
 const logo = document.createElement("img");
 logo.src = "tmdb.svg";
 logo.alt = "TMDB";
-logo.width = 80;
+logo.width = 48;
 link.append(logo);
 const notice = document.createElement("p");
 notice.textContent =
