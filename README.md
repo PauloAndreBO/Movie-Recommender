@@ -21,11 +21,8 @@ funciona.
 - Avaliação offline com métricas e comparação com um baseline de popularidade
 - Busca em linguagem natural e explicações reescritas por IA (opcional)
 - Testes automáticos e verificação de estilo no GitHub Actions
-- Interface web em `/app` com busca de filmes e login
-- Interface web em `/app` com cadastro, login, busca, avaliações e recomendações
-- Interface web em `/app` com cadastro, login, busca (também por IA), avaliações e recomendações
+- Interface web em `/app`: login, busca (também por IA), pôsteres, detalhes, avaliações, gêneros favoritos e recomendações
 - Pôsteres dos filmes pela API do TMDB (opcional)
-
 
 
 ## Tecnologias
