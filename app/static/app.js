@@ -92,8 +92,17 @@ byId("next").addEventListener("click", () => {
 });
 
 const credit = document.createElement("footer");
-credit.textContent =
+const link = document.createElement("a");
+link.href = "https://www.themoviedb.org";
+const logo = document.createElement("img");
+logo.src = "tmdb.svg";
+logo.alt = "TMDB";
+logo.width = 80;
+link.append(logo);
+const notice = document.createElement("p");
+notice.textContent =
   "This product uses the TMDB API but is not endorsed or certified by TMDB.";
+credit.append(link, notice);
 document.querySelector("main").append(credit);
 
 loadGenres().then(loadMovies);
