@@ -40,7 +40,7 @@ function movieLine(movie, reason) {
   item.append(posterImage(movie), text);
   return item;
 }
-}
+
 
 function movieItem(movie) {
   const item = document.createElement("li");
