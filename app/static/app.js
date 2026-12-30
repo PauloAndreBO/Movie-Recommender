@@ -41,7 +41,7 @@ function movieItem(movie) {
   title.textContent = movie.year ? `${movie.title} · ${movie.year}` : movie.title;
   const genres = document.createElement("p");
   genres.textContent = (movie.genres ?? []).map(genreName).join(", ");
-  item.append(posterImage(movie), title, genres, ratingControl(movie.id));
+  item.append(posterImage(movie), title, genres, similarButton(movie), ratingControl(movie.id));
   return item;
 }
 
